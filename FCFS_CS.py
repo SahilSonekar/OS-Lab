@@ -1,13 +1,11 @@
 n = int(input("Enter the number of processes: "))
 
-at = []  # arrival times
-bt = []  # burst times
+at = [0]*n  # arrival times
+bt = [0]*n  # burst times
 
 for i in range(n):
-    a = int(input(f"Enter Arrival Time for Process {i}: "))
-    b = int(input(f"Enter Burst Time for Process {i}: "))
-    at.append(a)
-    bt.append(b)
+    at[i] = int(input(f"Enter Arrival Time for Process {i}: "))
+    bt[i] = int(input(f"Enter Burst Time for Process {i}: "))
 
 # Combine all process data and sort by arrival time
 processes = list(zip(range(n), at, bt))

@@ -1,5 +1,3 @@
-# Optimal Page Replacement
-
 frames = int(input("Enter number of frames: "))
 refs = list(map(int, input("Enter pages separated by space: ").split()))
 
@@ -31,10 +29,7 @@ for i, page in enumerate(refs, start=1):
             idx = opt.index(victim)
             opt[idx] = page
 
-    disp = opt.copy()
-    while len(disp) < frames:
-        disp.append('-')
-
-    print(f"{i}\t{page}\t{disp}\t{status}")
+    disp = opt + ['-'] * (frames - len(opt))
+    print(f"{page}\t{disp}\t\t{status}")
 
 print("\nTotal Optimal Page Faults:", faults)

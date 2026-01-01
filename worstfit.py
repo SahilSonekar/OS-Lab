@@ -7,13 +7,14 @@ used = [False] * len(blocks)
 print("Process\tBlock Allocated")
 for i, p in enumerate(processes):
     worst_idx = -1
-    worst_diff = None
+    max_diff = -1
+
     for j, b in enumerate(blocks):
-        if (not used[j]) and b >= p:
-            diff = b - p
-            if worst_idx == -1 or diff > worst_diff:
-                worst_idx = j
-                worst_diff = diff
+        diff = b - p
+        if (not used[j]) and b >= p and diff > max_diff:
+            worst_idx = j
+            worst_diff = diff
+            
     if worst_idx != -1:
         allocation[i] = worst_idx
         used[worst_idx] = True

@@ -1,46 +1,53 @@
-n_processes = int(input("Enter the number of processes : "))
+# Priority Scheduling (Non-Preemptive)
 
-processes = {}
+n = int(input("Enter number of processes: "))
 
-for i in range(n_processes):
-    print(f"For process P{i + 1}")
-    at = int(input("Enter the arrival time : "))
-    bt = int(input("Enter the CPU burst time : "))
-    priority = int(input("Enter the priority : "))
-    processes["P" + str(i + 1)] = (at, bt, priority)
+at = [0] * n   # Arrival Time
+bt = [0] * n   # Burst Time
+pr = [0] * n   # Priority (lower value = higher priority)
 
-sorted_processes = dict(sorted(processes.items(), key=lambda x: x[1][0]))
+for i in range(n):
+    at[i] = int(input(f"Arrival Time of P{i}: "))
+    bt[i] = int(input(f"Burst Time of P{i}: "))
+    pr[i] = int(input(f"Priority of P{i}: "))
 
-# start time at the arrival time of the first process
-time = list(sorted_processes.values())[0][0]
+wt = [0] * n    # Waiting Time
+tat = [0] * n   # Turnaround Time
+rt = [0] * n    # Response Time
 
-completion_time = {}
-turnaround_time = {}
-waiting_time = {}
+completed = [False] * n
+done = 0
+time = 0
 
-while len(completion_time.keys()) < n_processes:
-    # processes that have arrived and are not yet completed
-    readyQ = {p: val for p, val in sorted_processes.items()
-              if val[0] <= time and p not in completion_time}
+while done < n:
+    idx = -1
+    min_pr = float('inf')
 
-    if not readyQ:
+    # Select highest priority among arrived processes
+    for i in range(n):
+        if at[i] <= time and not completed[i] and pr[i] < min_pr:
+                min_pr = pr[i]
+                idx = i
+
+    # If no process has arrived yet, advance time
+    if idx == -1:
         time += 1
         continue
 
-    # choose process with smallest priority value (assuming smaller => higher priority)
-    current_p = min(readyQ, key=lambda x: readyQ[x][2])
+    # Execute selected process (non-preemptive)
+    wt[idx] = time - at[idx]
+    rt[idx] = wt[idx]           # RT = WT (non-preemptive)
+    time += bt[idx]
+    tat[idx] = wt[idx] + bt[idx]
 
-    at_curr, bt_curr, pr_curr = sorted_processes[current_p]
+    completed[idx] = True
+    done += 1
 
-    completion_time[current_p] = time + bt_curr
-    time += bt_curr
-    turnaround_time[current_p] = completion_time[current_p] - at_curr
-    waiting_time[current_p] = turnaround_time[current_p] - bt_curr
+# Output
+print("\nP\tAT\tBT\tPR\tWT\tTAT\tRT")
+for i in range(n):
+    print(f"P{i}\t{at[i]}\t{bt[i]}\t{pr[i]}\t{wt[i]}\t{tat[i]}\t{rt[i]}")
 
-print("Pid\tAT\tBT\tPR\tCT\tTAT\tWT")
-for p, val in sorted_processes.items():
-    at, bt, priority = val
-    ct = completion_time[p]
-    tat = turnaround_time[p]
-    wt = waiting_time[p]
-    print(f"{p}\t{at}\t{bt}\t{priority}\t{ct}\t{tat}\t{wt}")
+print(f"\nAverage Waiting Time     = {sum(wt)/n:.2f}")
+print(f"Average Turnaround Time  = {sum(tat)/n:.2f}")
+print(f"Average Response Time    = {sum(rt)/n:.2f}")
