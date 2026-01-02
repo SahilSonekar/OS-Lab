@@ -40,7 +40,7 @@ while done < n:
     done += 1
 
 # outputs
-print("\nP\tAT\tBT\tWT\tTAT\tRT\tPR")
+print("\nP\tAT\tBT\tWT\tTAT\tRT")
 for i in range(n):
     print(f"P{i}\t{at[i]}\t{bt[i]}\t{wt[i]}\t{tat[i]}\t{rt[i]}")
 

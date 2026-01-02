@@ -8,7 +8,7 @@ left = [r for r in reqs if r < head]
 right = [r for r in reqs if r >= head]
 
 if direction == "left":
-    order = left + right[::-1]
+    order = left[::-1] + right[::-1]
 else:
     order = right + left
 

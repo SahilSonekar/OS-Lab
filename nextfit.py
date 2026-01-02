@@ -3,21 +3,25 @@ processes = list(map(int, input("Enter process sizes (space separated):- ").spli
 
 allocation = [-1] * len(processes)
 used = [False] * len(blocks)
-last_alloc = 0  # index where we will start searching next time
+
+last_allocated = 0   # Next Fit pointer
 
 print("Process\tBlock Allocated")
 for i, p in enumerate(processes):
-    n = len(blocks)
     allocated = False
-    # search n blocks starting from last_alloc (wrap-around)
-    for k in range(n):
-        j = (last_alloc + k) % n
+    count = 0
+    j = last_allocated
+
+    while count < len(blocks):
         if (not used[j]) and blocks[j] >= p:
             allocation[i] = j
             used[j] = True
-            last_alloc = j  # next search will start from here
+            last_allocated = (j + 1) % len(blocks)
             allocated = True
             break
+        j = (j + 1) % len(blocks)
+        count += 1
+
     if allocated:
         print(f"{p}\tBlock {allocation[i] + 1}")
     else:

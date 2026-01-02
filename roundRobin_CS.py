@@ -1,76 +1,65 @@
-n_processes = int(input("Enter the number of processes : "))
+# Round Robin Scheduling
 
-processes = {}
+n = int(input("Enter number of processes: "))
+tq = int(input("Enter Time Quantum: "))
 
-for i in range(n_processes):
-    print(f"For process P{i + 1}")
-    at = int(input("Enter the arrival time : "))
-    bt = int(input("Enter the CPU burst time : "))
-    processes["P" + str(i + 1)] = (at, bt)
+at = [0] * n
+bt = [0] * n
+rt = [0] * n    # Remaining Time
 
-sorted_processes = dict(sorted(processes.items(), key=lambda x: x[1][0]))
+for i in range(n):
+    at[i] = int(input(f"Arrival Time of P{i}: "))
+    bt[i] = int(input(f"Burst Time of P{i}: "))
+    rt[i] = bt[i]
 
-tq = int(input("Enter the time quantum : "))
+wt = [0] * n
+tat = [0] * n
+ct = [0] * n
 
 time = 0
-remaining_bt = {p: bt for p, (at, bt) in sorted_processes.items()}
-completion_time = {}
-turnaround_time = {}
-waiting_time = {}
-response_time = {}
-penalty_ratio = {}
+done = 0
+completed = [False] * n
+queue = []
 
-ready_queue = []
+# Initially add processes that arrive at time 0
+for i in range(n):
+    if at[i] == 0:
+        queue.append(i)
 
-while True:
-
-    # Add processes that arrived by current time
-    for p, (at, bt) in sorted_processes.items():
-        if at <= time and p not in ready_queue and p not in completion_time:
-            ready_queue.append(p)
-
-    # If queue empty, jump to next arrival
-    if not ready_queue:
-        next_at = min([at for p, (at, bt) in sorted_processes.items()
-                       if p not in ready_queue and p not in completion_time],
-                      default=None)
-        if next_at is None:
-            break
-        time = next_at
+while done < n:
+    if not queue:
+        time += 1
+        for i in range(n):
+            if at[i] <= time and not completed[i] and i not in queue:
+                queue.append(i)
         continue
 
-    current_p = ready_queue.pop(0)
+    idx = queue.pop(0)
 
-    if current_p not in response_time:
-        response_time[current_p] = time
+    # execute for time quantum or remaining time
+    exec_time = min(tq, rt[idx])
+    rt[idx] -= exec_time
+    time += exec_time
 
-    execution_time = min(tq, remaining_bt[current_p])
-    time += execution_time
-    remaining_bt[current_p] -= execution_time
+    # check newly arrived processes
+    for i in range(n):
+        if at[i] <= time and not completed[i] and i not in queue and rt[i] > 0:
+            queue.append(i)
 
-    for p, (at, bt) in sorted_processes.items():
-        if at <= time and p not in ready_queue and p not in completion_time and p != current_p:
-            ready_queue.append(p)
-
-    if remaining_bt[current_p] == 0:
-        completion_time[current_p] = time
-        turnaround_time[current_p] = completion_time[current_p] - sorted_processes[current_p][0]
-        waiting_time[current_p] = turnaround_time[current_p] - sorted_processes[current_p][1]
-        penalty_ratio[current_p] = turnaround_time[current_p] / sorted_processes[current_p][1]
+    # if process completes
+    if rt[idx] == 0:
+        completed[idx] = True
+        done += 1
+        ct[idx] = time
+        tat[idx] = ct[idx] - at[idx]
+        wt[idx] = tat[idx] - bt[idx]
     else:
-        ready_queue.append(current_p)
+        queue.append(idx)
 
-print("Process\tAT\tBT\tCT\tTAT\tWT\tRT\tPR")
-for p, (at, bt) in sorted_processes.items():
-    ct = completion_time[p]
-    tat = turnaround_time[p]
-    wt = waiting_time[p]
-    rt = response_time[p]
-    pr = penalty_ratio[p]
-    print(f"{p}\t{at}\t{bt}\t{ct}\t{tat}\t{wt}\t{rt}\t{pr:.2f}")
+# Output
+print("\nP\tAT\tBT\tCT\tTAT\tWT")
+for i in range(n):
+    print(f"P{i}\t{at[i]}\t{bt[i]}\t{ct[i]}\t{tat[i]}\t{wt[i]}")
 
-print(f"Average Completion Time : {(sum(completion_time.values()) / n_processes):.2f}")
-print(f"Average Turnaround Time : {(sum(turnaround_time.values()) / n_processes):.2f}")
-print(f"Average Waiting Time : {(sum(waiting_time.values()) / n_processes):.2f}")
-print(f"Average Response Time : {(sum(response_time.values()) / n_processes):.2f}")
-print(f"Average Penalty Ratio : {(sum(penalty_ratio.values()) / n_processes):.2f}")
+print(f"\nAvg WT  = {sum(wt)/n:.2f}")
+print(f"Avg TAT = {sum(tat)/n:.2f}")
